@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+requests
+beautifulsoup4
+newspaper3k
+python-magic
+reportlab
+pydantic
+tqdm
+python-dotenv
+google-generativeai
+googlesearch-python
