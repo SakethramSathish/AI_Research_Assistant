@@ -1,73 +1,119 @@
+"""Streamlit entrypoint for the Neo-Brutalist AI Research Studio."""
+
+from datetime import datetime
+from pathlib import Path
+import sys
+import uuid
+
+# Ensure frontend/ is importable regardless of launch working directory
+_FRONTEND_DIR = str(Path(__file__).resolve().parent)
+if _FRONTEND_DIR not in sys.path:
+    sys.path.insert(0, _FRONTEND_DIR)
+
 import streamlit as st
-import requests
-import base64
 
-BACKEND_URL = "http://localhost:8000"
+from components.common import render_callout, render_empty_state, render_loading_skeleton
+from components.history_view import render_history_view
+from components.layout import render_footer, render_masthead, render_navigation_and_theme_bar
+from components.report_view import render_report
+from components.research_form import render_research_form
+from components.system_view import render_system_view
+from client.api_client import ResearchAPIError, check_backend_health, run_research
+from utils.theme import apply_theme_and_styles, init_theme_state, toggle_theme
 
-st.set_page_config(page_title="AI Research Assistant", layout="wide")
-st.title("AI Research Assistant")
+st.set_page_config(
+    page_title="AI Research Studio",
+    page_icon="🔎",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
 
-query = st.text_input("Enter research topic or query", "")
-num = st.slider("Number of search results to fetch", 1, 10, 5)
 
-if st.button("Run research"):
-    if not query.strip():
-        st.error("Please enter a query.")
+def _init_session_state() -> None:
+    if "active_view" not in st.session_state:
+        st.session_state["active_view"] = "studio"
+    if "current_result" not in st.session_state:
+        st.session_state["current_result"] = None
+    if "research_history" not in st.session_state:
+        st.session_state["research_history"] = []
+    if "backend_health" not in st.session_state:
+        st.session_state["backend_health"] = check_backend_health()
+
+
+def main() -> None:
+    _init_session_state()
+    current_theme = init_theme_state()
+    apply_theme_and_styles(current_theme)
+
+    health = st.session_state["backend_health"]
+    history = st.session_state["research_history"]
+
+    render_masthead(health)
+    active_view = render_navigation_and_theme_bar(
+        active_view=st.session_state["active_view"],
+        current_theme=current_theme,
+        history_count=len(history),
+        on_toggle_theme=toggle_theme,
+    )
+
+    if active_view == "history":
+        render_history_view()
+    elif active_view == "system":
+        render_system_view(health)
     else:
-        with st.spinner("Running research pipeline..."):
-            try:
-                resp = requests.post(f"{BACKEND_URL}/research", json={"query": query, "num_results": num}, timeout=120)
-                resp.raise_for_status()
-                data = resp.json()
-            except requests.exceptions.HTTPError as e:
-                st.error(f"Backend error (500): {resp.text}")
-                st.stop()
-            except Exception as e:
-                st.error(f"Request failed: {e}")
-                st.stop()
-        
-        # Display consolidated summary
-        st.subheader("📊 Research Summary")
-        st.write(data.get("consolidated", "No summary available."))
-        
-        # Display key points/bullets
-        st.subheader("🔑 Key Points")
-        bullets = data.get("bullets", [])
-        if bullets:
-            for bullet in bullets:
-                st.markdown(f"• {bullet}")
-        else:
-            st.info("No key points available.")
-        
-        # Display per-source summaries
-        st.subheader("📄 Per-Source Summaries")
-        per_source = data.get("per_source", [])
-        if per_source:
-            for source in per_source:
-                st.markdown(f"**{source.get('title') or source.get('url')}**")
-                st.write(source.get('summary', 'No summary.'))
-                st.caption(f"[Link]({source.get('url')})")
-                st.divider()
-        else:
-            st.info("No per-source summaries available.")
-        
-        # Display references
-        st.subheader("🔗 References")
-        references = data.get("references", [])
-        if references:
-            for ref in references:
-                st.markdown(f"- [{ref.get('title') or ref.get('url')}]({ref.get('url')})")
-        else:
-            st.info("No references available.")
-        
-        # Download PDF button
-        st.subheader("📥 Download PDF Report")
-        pdf_b64 = data.get("pdf_b64")
-        if pdf_b64:
-            pdf_bytes = base64.b64decode(pdf_b64)
-            st.download_button(
-                "⬇️ Download Research PDF", 
-                data=pdf_bytes, 
-                file_name=f"research_{query[:30].replace(' ', '_')}.pdf", 
-                mime="application/pdf"
+        submitted, query, num_results = render_research_form()
+
+        if submitted:
+            if not query.strip():
+                render_callout(
+                    "Query Required",
+                    "Please enter a research topic or question before launching the pipeline.",
+                    tone="warning",
+                )
+            else:
+                skeleton_slot = st.empty()
+                with skeleton_slot.container():
+                    render_loading_skeleton()
+
+                with st.status("Executing research pipeline...", expanded=True) as status_box:
+                    st.write("Searching live web sources and extracting readable text...")
+                    try:
+                        data = run_research(query=query, num_results=num_results)
+                        st.write("Synthesizing findings and compiling PDF report...")
+                        entry = {
+                            "id": uuid.uuid4().hex[:8],
+                            "query": query.strip(),
+                            "num_results": num_results,
+                            "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                            "data": data,
+                        }
+                        st.session_state["current_result"] = entry
+                        st.session_state["research_history"].append(entry)
+                        st.session_state["backend_health"] = check_backend_health()
+                        status_box.update(label="Research dossier ready!", state="complete", expanded=False)
+                        st.toast("Research pipeline completed.")
+                    except ResearchAPIError as exc:
+                        status_box.update(label="Research pipeline failed", state="error", expanded=True)
+                        skeleton_slot.empty()
+                        render_callout(
+                            str(exc),
+                            exc.detail or "Verify the backend server and API keys in System & API.",
+                            tone="error",
+                        )
+                skeleton_slot.empty()
+
+        active_result = st.session_state.get("current_result")
+        if active_result:
+            render_report(active_result)
+        elif not submitted:
+            render_empty_state(
+                "Ready to Investigate",
+                "Enter any topic above or click a quick-fill chip, select your source depth (1–10), and press Run Research to generate a structured summary and downloadable PDF.",
+                tag="AWAITING QUERY",
             )
+
+    render_footer()
+
+
+if __name__ == "__main__":
+    main()

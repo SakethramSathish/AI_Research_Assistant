@@ -1,272 +1,123 @@
-# AI Research Assistant
+# AI Research Studio
 
-An intelligent research automation tool that leverages AI to perform comprehensive web research, summarize findings, and generate professional PDF reports.
+An intelligent research automation workbench that performs live web discovery, extracts readable source content, synthesizes insights with Google Gemini, and compiles downloadable PDF research dossiers — built with **FastAPI**, **Streamlit**, and a custom **Neo-Brutalist Design System** featuring full **Light & Dark** mode support.
 
-## 🌟 Features
+## Features
 
-- **Automated Web Research**: Search the web for relevant information on any topic
-- **Intelligent Summarization**: Uses Google Gemini API to generate concise, meaningful summaries
-- **Per-Source Analysis**: Individual summaries for each document with key insights
-- **Consolidated Reports**: High-level overview combining information from all sources
-- **PDF Generation**: Professional PDF reports with research summaries and references
-- **Interactive UI**: User-friendly Streamlit interface for easy interaction
-- **Bullet Points**: Automatically extracted key findings and insights
-- **Reference Management**: Organized list of sources with direct links
+- **Automated Web Research Pipeline**: Searches via SerpAPI (with `googlesearch-python` fallback), extracts clean text with optional `newspaper3k` and built-in `BeautifulSoup4` parsing.
+- **Gemini Synthesis**: Produces a consolidated executive summary, extracted key insights, per-source analyses, and organized references.
+- **Instant PDF & JSON Export**: Generates XML-safe A4 PDF reports with ReportLab plus structured JSON downloads.
+- **Neo-Brutalist UI System**:
+  - Centralized design tokens (`frontend/styles/tokens.css`) and component rules (`frontend/styles/neo_brutalism.css`).
+  - **Light ("Warm Newsprint") & Dark ("Graphite Pressroom") Theme Toggle** with `localStorage` persistence and OS `prefers-color-scheme` detection.
+  - Multi-view navigation: **Research Studio**, **Session History** (with modal clear confirmation), and **System & API Diagnostics**.
+  - Responsive layout across desktop, tablet, and mobile viewports with reduced-motion support.
 
-## 📋 Tech Stack
+## Tech Stack
 
-### Backend
-- **FastAPI**: Modern, fast web framework for building APIs
-- **Python 3.8+**: Core language
-- **Google Generative AI**: LLM for intelligent text summarization
-- **BeautifulSoup4 & Newspaper3k**: Web scraping and content extraction
-- **ReportLab**: PDF generation
-- **SerpAPI/Google Search**: Web search integration
+- **Backend (`backend/`)**: FastAPI, Uvicorn, Pydantic v2, Requests, BeautifulSoup4, ReportLab, Google Generative AI (`google-generativeai`), `googlesearch-python`, `python-dotenv`.
+- **Frontend (`frontend/`)**: Streamlit, Requests, custom CSS token architecture.
 
-### Frontend
-- **Streamlit**: Rapid development framework for data applications
-- **Python 3.8+**: Core language
+## Project Structure
 
-## 🚀 Quick Start
-
-### Prerequisites
-- Python 3.8 or higher
-- API Keys:
-  - [Google Gemini API Key](https://aistudio.google.com/app/apikey)
-  - [SerpAPI Key](https://serpapi.com/) (optional, for enhanced search)
-
-### Installation
-
-1. **Clone the repository**
-```bash
-git clone <repository-url>
-cd AI Research Assistant
+```
+AI Research Assistant/
+├── .env.example                 # Environment variable template
+├── .gitignore                   # Git ignore rules (.env, caches, venv)
+├── README.md                    # Documentation
+├── backend/
+│   ├── main.py                  # FastAPI entrypoint & CORS configuration
+│   ├── requirements.txt         # Backend dependencies
+│   ├── api/
+│   │   └── routes.py            # GET /health and POST /research endpoints
+│   ├── core/
+│   │   └── config.py            # Centralized environment settings
+│   ├── models/
+│   │   └── schemas.py           # Pydantic request/response contracts
+│   ├── services/
+│   │   ├── agent.py             # End-to-end research pipeline orchestration
+│   │   ├── extractor.py         # Page retrieval & HTML text extraction
+│   │   ├── llm_client.py        # Gemini API client & resilient JSON parsing
+│   │   ├── pdf_report.py        # ReportLab PDF generation
+│   │   └── search_tools.py      # SerpAPI & googlesearch fallback
+│   └── tests/
+│       └── test_api.py          # Backend unit & API tests
+└── frontend/
+    ├── .streamlit/
+    │   └── config.toml          # Streamlit base configuration
+    ├── app.py                   # Streamlit main entry & view router
+    ├── requirements.txt         # Frontend dependencies
+    ├── components/              # Modular Neo-Brutalist UI views & primitives
+    │   ├── common.py
+    │   ├── history_view.py
+    │   ├── layout.py
+    │   ├── report_view.py
+    │   ├── research_form.py
+    │   └── system_view.py
+    ├── client/
+    │   └── api_client.py        # Typed FastAPI HTTP client
+    ├── styles/
+    │   ├── tokens.css           # Light & Dark design tokens
+    │   └── neo_brutalism.css    # Component & responsive stylesheets
+    ├── utils/
+    │   └── theme.py             # Theme state & browser persistence bridge
+    └── tests/
+        └── test_frontend.py     # Frontend utility & token tests
 ```
 
-2. **Create and activate virtual environment**
-```bash
-python -m venv .venv
-.venv\Scripts\activate  # Windows
-# or
-source .venv/bin/activate  # macOS/Linux
-```
+## Quick Start
 
-3. **Install backend dependencies**
-```bash
-cd backend
-pip install -r requirements.txt
-```
+### 1. Configure Environment Variables
 
-4. **Install frontend dependencies**
-```bash
-cd ../frontend
-pip install -r requirements.txt
-```
+Copy `.env.example` to `.env` in the repository root (or inside `backend/`):
 
-5. **Configure environment variables**
-
-Create a `.env` file in the `backend` folder:
 ```env
 GEMINI_API_KEY=your_google_gemini_api_key
 SERPAPI_KEY=your_serpapi_key_optional
 GENIE_MODEL=gemini-2.5-flash
+BACKEND_URL=http://localhost:8000
 ```
 
-### Running the Application
+### 2. Install Dependencies
 
-**Terminal 1 - Start Backend Server:**
+```bash
+pip install -r backend/requirements.txt
+pip install -r frontend/requirements.txt
+```
+
+### 3. Run the Backend Server
+
+From `backend/`:
+
 ```bash
 cd backend
 uvicorn main:app --reload --port 8000
 ```
 
-**Terminal 2 - Start Frontend:**
+Or from the repository root:
+
+```bash
+uvicorn backend.main:app --reload --port 8000
+```
+
+### 4. Run the Frontend
+
+From `frontend/`:
+
 ```bash
 cd frontend
 streamlit run app.py
 ```
 
-The application will open at `http://localhost:8501`
+Open `http://localhost:8501` in your browser.
 
-## 📖 Usage
+## API Endpoints
 
-1. **Enter a Research Query**: Type any topic or question in the search box
-2. **Set Number of Results**: Adjust the slider to fetch 1-10 search results
-3. **Run Research**: Click "Run research" to start the pipeline
-4. **View Results**: 
-   - Read the consolidated research summary
-   - Review key points/bullets
-   - Explore per-source summaries
-   - Check all references
-5. **Download PDF**: Export the complete research report as a PDF
+- `GET /health`: Returns service health, active Gemini model, Gemini key configuration status (`true`/`false`), and active search provider (`serpapi` or `googlesearch-fallback`).
+- `POST /research`: Accepts `{"query": "...", "num_results": 5}` (`num_results` between `1` and `10`) and returns `results`, `consolidated`, `bullets`, `per_source`, `references`, `llm_raw`, and `pdf_b64`.
 
-### Example Queries
-- "Machine Learning Transformers"
-- "Climate Change Solutions 2024"
-- "Artificial Intelligence in Healthcare"
-- "Quantum Computing Breakthroughs"
+## Running Tests
 
-## 🏗️ Project Structure
-
+```bash
+pytest backend/tests frontend/tests -v
 ```
-AI Research Assistant/
-├── backend/
-│   ├── main.py              # FastAPI server and endpoints
-│   ├── agent.py             # Research pipeline orchestration
-│   ├── llm_client.py        # Google Gemini API integration
-│   ├── search_tools.py      # Web search functionality
-│   ├── extractor.py         # Web scraping and text extraction
-│   ├── pdf_report.py        # PDF generation
-│   ├── requirements.txt     # Python dependencies
-│   └── __pycache__/
-├── frontend/
-│   ├── app.py               # Streamlit application
-│   └── requirements.txt     # Frontend dependencies
-├── .env                     # Environment variables (create this)
-└── README.md                # This file
-```
-
-## 🔄 How It Works
-
-1. **Search Phase**: User query is sent to search engine (SerpAPI or Google Search)
-2. **Extraction Phase**: Web pages are fetched and text content is extracted
-3. **Analysis Phase**: Content is processed by Google Gemini API
-4. **Summarization Phase**: 
-   - Individual source summaries are generated
-   - Consolidated summary combining all sources
-   - Key bullet points are extracted
-5. **Report Generation**: Professional PDF is created with all findings
-6. **Delivery**: Results displayed in Streamlit UI and available for download
-
-## 📊 API Endpoints
-
-### POST `/research`
-Performs complete research pipeline on a query.
-
-**Request Body:**
-```json
-{
-  "query": "string (required)",
-  "num_results": "integer (1-10, default: 5)"
-}
-```
-
-**Response:**
-```json
-{
-  "results": [],
-  "consolidated": "string",
-  "bullets": ["string"],
-  "per_source": [
-    {
-      "url": "string",
-      "title": "string",
-      "summary": "string"
-    }
-  ],
-  "references": [
-    {
-      "url": "string",
-      "title": "string"
-    }
-  ],
-  "llm_raw": "string",
-  "pdf_b64": "string (base64 encoded PDF)"
-}
-```
-
-## ⚙️ Configuration
-
-### Environment Variables
-- `GEMINI_API_KEY`: Your Google Gemini API key (required)
-- `SERPAPI_KEY`: SerpAPI key for web search (optional)
-- `GENIE_MODEL`: Model to use (default: `gemini-1.5-pro`)
-
-### Customization
-
-**Modify number of search results:**
-- Edit the slider range in `frontend/app.py` (line 12)
-
-**Change LLM model:**
-- Update `GENIE_MODEL` in `.env` file
-
-**Adjust PDF styling:**
-- Modify `backend/pdf_report.py` for custom formatting
-
-## 🐛 Troubleshooting
-
-### "API_KEY not found" Error
-- Ensure `.env` file exists in the `backend` folder
-- Verify `GEMINI_API_KEY` is set correctly
-- Restart the backend server after updating `.env`
-
-### Empty Search Results
-- Check internet connection
-- Verify SerpAPI or Google Search is available
-- Try a different, more specific query
-
-### PDF Download Fails
-- Ensure ReportLab is installed: `pip install reportlab`
-- Check available disk space
-- Verify backend is running and responding
-
-### LLM Response Issues
-- Check API rate limits on Google Gemini
-- Verify API key has appropriate permissions
-- Review backend terminal for detailed error messages
-
-## 🔐 Security Notes
-
-- Never commit `.env` file with real API keys to version control
-- Store API keys securely
-- Add `.env` to `.gitignore`
-- Consider using environment variable management tools for production
-
-## 📈 Performance Tips
-
-- Limit searches to 5-7 results for faster processing
-- Use specific, detailed queries for better summaries
-- Content extraction is slower for JavaScript-heavy websites
-- PDF generation time scales with report length
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to:
-- Report bugs and issues
-- Suggest new features
-- Submit pull requests
-- Improve documentation
-
-## 📝 License
-
-This project is available under the MIT License. See LICENSE file for details.
-
-## 🙋 Support
-
-For issues, questions, or suggestions:
-1. Check the Troubleshooting section
-2. Review existing issues on GitHub
-3. Create a new issue with detailed description
-
-## 🔮 Future Enhancements
-
-- [ ] Support for multiple LLM providers (OpenAI, Anthropic, etc.)
-- [ ] Advanced filtering and search operators
-- [ ] Research history and saved searches
-- [ ] Collaborative research features
-- [ ] Multi-language support
-- [ ] Citation formatting (APA, MLA, Chicago)
-- [ ] Export to multiple formats (DOCX, HTML, Markdown)
-- [ ] Custom report templates
-
-## 📚 Resources
-
-- [FastAPI Documentation](https://fastapi.tiangolo.com/)
-- [Streamlit Documentation](https://docs.streamlit.io/)
-- [Google Generative AI](https://ai.google.dev/)
-- [ReportLab Documentation](https://www.reportlab.com/)
-- [BeautifulSoup4 Documentation](https://www.crummy.com/software/BeautifulSoup/)
-
----
-
-**Made with ❤️ for research automation**

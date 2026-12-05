@@ -1,0 +1,110 @@
+/* ==========================================================================
+   AI RESEARCH ASSISTANT — NEO-BRUTALIST DESIGN TOKENS
+   Single source of truth for Light ("Warm Newsprint") & Dark ("Graphite Press")
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root {
+  /* Typography */
+  --nb-font-display: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --nb-font-body: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --nb-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Spacing Scale */
+  --nb-space-1: 0.25rem;
+  --nb-space-2: 0.5rem;
+  --nb-space-3: 0.75rem;
+  --nb-space-4: 1rem;
+  --nb-space-5: 1.5rem;
+  --nb-space-6: 2rem;
+  --nb-space-7: 3rem;
+
+  /* Borders & Radii (Restrained Neo-Brutalist Geometry) */
+  --nb-border-w: 2.5px;
+  --nb-border-thick: 3px;
+  --nb-radius-none: 0px;
+  --nb-radius-sm: 3px;
+  --nb-radius-md: 6px;
+  --nb-radius-pill: 999px;
+
+  /* Component Sizing */
+  --nb-control-h: 46px;
+  --nb-transition: 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Light Theme Palette — Warm Newsprint Studio */
+  --nb-bg: #FBF7EE;
+  --nb-surface: #FFFFFF;
+  --nb-surface-alt: #F2EBDC;
+  --nb-surface-elevated: #FFFDF8;
+  --nb-grid-dot: rgba(17, 17, 17, 0.11);
+
+  --nb-ink: #111111;
+  --nb-ink-muted: #4C473F;
+  --nb-ink-inverse: #FBF7EE;
+  --nb-border-color: #111111;
+  --nb-shadow-color: #111111;
+
+  /* Cohesive Accents */
+  --nb-accent-yellow: #FFE135;
+  --nb-accent-yellow-hover: #FFD400;
+  --nb-accent-coral: #FF5E3A;
+  --nb-accent-mint: #4ADE80;
+  --nb-accent-cobalt: #2563EB;
+  --nb-accent-lilac: #D8B4FE;
+
+  /* Semantic Status Colors */
+  --nb-success-bg: #DCFCE7;
+  --nb-success-ink: #0F3D22;
+  --nb-warning-bg: #FEF3C7;
+  --nb-warning-ink: #4A2E05;
+  --nb-error-bg: #FEE2E2;
+  --nb-error-ink: #5C1111;
+  --nb-info-bg: #DBEAFE;
+  --nb-info-ink: #17346E;
+
+  /* Hard Offset Shadows */
+  --nb-shadow-sm: 3px 3px 0px var(--nb-shadow-color);
+  --nb-shadow-md: 5px 5px 0px var(--nb-shadow-color);
+  --nb-shadow-lg: 8px 8px 0px var(--nb-shadow-color);
+  --nb-shadow-accent: 5px 5px 0px var(--nb-accent-coral);
+}
+
+:root[data-nb-theme="dark"] {
+  /* Dark Theme Palette — Graphite Pressroom */
+  --nb-bg: #141416;
+  --nb-surface: #1E1E22;
+  --nb-surface-alt: #28282E;
+  --nb-surface-elevated: #232329;
+  --nb-grid-dot: rgba(245, 240, 230, 0.08);
+
+  --nb-ink: #F5F0E6;
+  --nb-ink-muted: #B8B2A6;
+  --nb-ink-inverse: #111111;
+  --nb-border-color: #F5F0E6;
+  --nb-shadow-color: #000000;
+
+  /* Vivid Accessible Accents on Dark */
+  --nb-accent-yellow: #FFE135;
+  --nb-accent-yellow-hover: #FFEA66;
+  --nb-accent-coral: #FF6B4A;
+  --nb-accent-mint: #4ADE80;
+  --nb-accent-cobalt: #60A5FA;
+  --nb-accent-lilac: #C084FC;
+
+  /* Semantic Status Colors on Dark */
+  --nb-success-bg: #143622;
+  --nb-success-ink: #86EFAC;
+  --nb-warning-bg: #3D2B0B;
+  --nb-warning-ink: #FDE68A;
+  --nb-error-bg: #451414;
+  --nb-error-ink: #FCA5A5;
+  --nb-info-bg: #162B4D;
+  --nb-info-ink: #93C5FD;
+
+  /* Hard Offset Shadows — crisp black + accent punch */
+  --nb-shadow-sm: 3px 3px 0px #000000;
+  --nb-shadow-md: 5px 5px 0px #000000;
+  --nb-shadow-lg: 8px 8px 0px #000000;
+  --nb-shadow-accent: 5px 5px 0px var(--nb-accent-yellow);
+}

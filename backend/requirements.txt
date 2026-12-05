@@ -2,11 +2,12 @@ fastapi
 uvicorn[standard]
 requests
 beautifulsoup4
-newspaper3k
-python-magic
 reportlab
 pydantic
-tqdm
 python-dotenv
 google-generativeai
 googlesearch-python
+httpx
+pytest
+# Optional enhanced article parser (BeautifulSoup4 fallback is built-in):
+# newspaper3k

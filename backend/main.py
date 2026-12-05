@@ -1,37 +1,42 @@
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
-from typing import Optional
-from agent import run_research_pipeline
-import base64
-import traceback
+"""FastAPI application entrypoint for AI Research Assistant."""
+
 import logging
+from pathlib import Path
+import sys
 
-app = FastAPI(title="AI Research Assistant (Dev Version)")
+# Ensure backend directory is importable regardless of launch working directory
+_BACKEND_DIR = str(Path(__file__).resolve().parent)
+if _BACKEND_DIR not in sys.path:
+    sys.path.insert(0, _BACKEND_DIR)
 
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
-class QueryReq(BaseModel):
-    query: str
-    num_results: Optional[int] = 5
+from api.routes import router
+from core.config import get_settings
 
-@app.post("/research")
-async def research(req: QueryReq):
-    logger.info(f"Starting research pipeline for query: {req.query}")
-    try:
-        r = run_research_pipeline(req.query, num_results=req.num_results)
-        logger.info("Research pipeline completed successfully")
-        pdf_b64 = base64.b64encode(r["pdf_bytes"]).decode("utf-8")
-        return {
-            "results": r["results"],
-            "consolidated": r["consolidated"],
-            "bullets": r["bullets"],
-            "per_source": r["per_source"],
-            "references": r["references"],
-            "llm_raw": r["llm_raw"],
-            "pdf_b64": pdf_b64
-        }
-    except Exception as e:
-        tb = traceback.format_exc()
-        logger.error("Error in /research:\n%s", tb)
-        raise HTTPException(status_code=500, detail=tb)
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+)
+
+settings = get_settings()
+
+app = FastAPI(
+    title=settings.app_title,
+    version=settings.app_version,
+    description="Automated web research, Gemini summarization, and PDF report API.",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:8501",
+        "http://127.0.0.1:8501",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(router)
